@@ -1,7 +1,37 @@
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║   SARA v1.1 — PATCH DEL SERVIDOR                                            ║
-║   Aplica estos cambios sobre sara_server.py (v1.0)                          ║
+║  from fastapi import FastAPI
+from pydantic import BaseModel
+import uvicorn
+
+app = FastAPI()
+
+# Definimos la estructura de los datos
+class VitalSignsInput(BaseModel):
+    ritmo_cardiaco: int
+    oxigeno: int
+    responsable: str  # Agregado para el parche v1.1
+
+class SaraResponse(BaseModel):
+    status: str
+    mensaje: str
+    mensaje_voz: str  # Agregado para el parche v1.1
+
+@app.get("/")
+def home():
+    return {"message": "SARA Server Online"}
+
+@app.post("/v1/monitor", response_model=SaraResponse)
+def monitor_signs(data: VitalSignsInput):
+    # Lógica simple de detección
+    if data.ritmo_cardiaco > 100 or data.oxigeno < 90:
+        msg = f"Alerta médica para {data.responsable}. Signos fuera de rango."
+        return SaraResponse(status="ALERTA", mensaje=msg, mensaje_voz=msg)
+    
+    return SaraResponse(status="NORMAL", mensaje="Signos estables", mensaje_voz="Todo está bien")
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)                        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
 CAMBIOS INCLUIDOS:
